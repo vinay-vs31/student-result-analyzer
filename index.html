@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Result Analyzer</title>
+<style>
+:root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#172033;background:#f4f7fb}*{box-sizing:border-box}body{margin:0}.hero{background:linear-gradient(120deg,#132b52,#2458a6);color:white;padding:34px 20px}.wrap{max-width:1050px;margin:auto}.hero h1{margin:0 0 8px;font-size:clamp(26px,4vw,38px)}.hero p{margin:0;color:#dbe8ff}.panel{background:white;border:1px solid #e3e9f2;border-radius:16px;padding:22px;margin:22px 0;box-shadow:0 8px 24px #15294b0b}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}label{display:block;font-size:13px;font-weight:650;margin-bottom:6px;color:#4b5870}input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px}button{border:0;border-radius:9px;padding:11px 16px;font-weight:650;cursor:pointer;background:#2458a6;color:white;margin:8px 8px 0 0}button.secondary{background:#e8eef8;color:#17345f}button.danger{background:#a93243}.actions{margin-top:12px}.hint{color:#64748b;font-size:13px}.message{margin-top:12px;font-weight:600}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;padding:12px;border-bottom:1px solid #e8edf4}th{color:#53627a;font-size:13px}.pill{padding:4px 9px;border-radius:20px;background:#e7f5ed;color:#187143;font-size:12px;font-weight:700}.stats{display:flex;gap:12px;flex-wrap:wrap}.stat{background:#f2f6fc;padding:12px 16px;border-radius:10px}.stat b{display:block;font-size:21px}.empty{padding:20px;text-align:center;color:#64748b}@media(max-width:600px){.panel{padding:16px}.hero{padding:26px 16px}}
+</style></head>
+<body>
+<header class="hero"><div class="wrap"><h1>Student Result Analyzer</h1><p>A simple Java OOP micro-project concept demonstrating break, continue and return statements.</p></div></header>
+<main class="wrap">
+<section class="panel"><h2>Add Student Result</h2><p class="hint">Enter attendance and marks. Absent students are skipped, just like the Java console version.</p>
+<form id="studentForm"><div class="grid">
+<div><label for="usn">USN</label><input id="usn" required placeholder="e.g. 1PE23CS001"></div>
+<div><label for="name">Student name</label><input id="name" required placeholder="Enter full name"></div>
+<div><label for="attendance">Attendance</label><select id="attendance" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px"><option value="Present">Present</option><option value="Absent">Absent</option></select></div>
+<div><label for="java">Java marks (0–100)</label><input id="java" type="number" min="0" max="100" required value="0"></div>
+<div><label for="maths">Maths marks (0–100)</label><input id="maths" type="number" min="0" max="100" required value="0"></div>
+<div><label for="physics">Physics marks (0–100)</label><input id="physics" type="number" min="0" max="100" required value="0"></div>
+</div><div class="actions"><button type="submit">Add Student</button><button class="secondary" type="reset">Clear Form</button></div><div id="message" class="message" role="status"></div></form></section>
+<section class="panel"><h2>Result Summary</h2><div class="stats"><div class="stat"><span class="hint">Students saved</span><b id="count">0</b></div><div class="stat"><span class="hint">Class average</span><b id="classAvg">—</b></div></div>
+<div class="grid" style="margin-top:18px"><div><label for="search">Search by USN or name</label><input id="search" placeholder="Type to search"></div></div>
+<div class="tablewrap"><table><thead><tr><th>USN</th><th>Name</th><th>Total</th><th>Average</th><th>Result</th><th>Action</th></tr></thead><tbody id="results"></tbody></table><div id="empty" class="empty">No student records yet. Add a present student to begin.</div></div>
+<div class="actions"><button class="secondary" id="export">Export CSV</button><button class="danger" id="clearAll">Clear All Records</button></div><p class="hint">Records are saved in this browser only (local storage). They are not uploaded to a server and may not appear on another device/browser.</p></section>
+<section class="panel"><h2>How jump statements are demonstrated</h2><ul><li><b>break:</b> In the Java console program, entering USN 0 stops the student-entry loop.</li><li><b>continue:</b> An absent student is skipped without calculating a result.</li><li><b>return:</b> Calculation and search/display methods return their result or stop execution.</li></ul></section>
+<footer class="hint" style="text-align:center;padding:10px 0 30px">Student Result Analyzer · OOP with Java micro-project</footer>
+</main>
+<script>
+const KEY='student-result-analyzer-records-v1';let students=[];try{students=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{students=[]}
+const $=id=>document.getElementById(id);const save=()=>localStorage.setItem(KEY,JSON.stringify(students));
+function result(avg){return avg>=85?'Excellent':avg>=60?'First Class':avg>=35?'Pass':'Fail'}
+function render(){const q=$('search').value.trim().toLowerCase();const filtered=students.filter(s=>s.usn.toLowerCase().includes(q)||s.name.toLowerCase().includes(q));$('count').textContent=students.length;$('classAvg').textContent=students.length?(students.reduce((a,s)=>a+s.average,0)/students.length).toFixed(2):'—';$('results').innerHTML=filtered.map(s=>'<tr><td>'+escapeHtml(s.usn)+'</td><td>'+escapeHtml(s.name)+'</td><td>'+s.total+'</td><td>'+s.average.toFixed(2)+'</td><td><span class="pill">'+s.result+'</span></td><td><button class="danger" data-delete="'+encodeURIComponent(s.usn)+'">Delete</button></td></tr>').join('');$('empty').style.display=filtered.length?'none':'block'}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('studentForm').addEventListener('submit',e=>{e.preventDefault();const usn=$('usn').value.trim(),name=$('name').value.trim(),attendance=$('attendance').value;const marks=['java','maths','physics'].map(id=>Number($(id).value));if(attendance==='Absent'){$('message').textContent='Student is absent. Skipping result calculation.';$('studentForm').reset();return}if(marks.some(n=>!Number.isInteger(n)||n<0||n>100)){$('message').textContent='Please enter whole-number marks between 0 and 100.';return}if(students.some(s=>s.usn.toLowerCase()===usn.toLowerCase())){$('message').textContent='This USN already exists.';return}const total=marks.reduce((a,b)=>a+b,0),average=total/3;students.push({usn,name,total,average,result:result(average)});save();render();$('message').textContent='Student result added successfully.';$('studentForm').reset()});
+$('search').addEventListener('input',render);$('results').addEventListener('click',e=>{const b=e.target.closest('[data-delete]');if(!b)return;const usn=decodeURIComponent(b.dataset.delete);students=students.filter(s=>s.usn!==usn);save();render()});
+$('clearAll').addEventListener('click',()=>{if(confirm('Delete all student records saved in this browser?')){students=[];save();render();$('message').textContent='All records cleared.'}});
+$('export').addEventListener('click',()=>{if(!students.length){alert('No records to export.');return}const rows=[['USN','Name','Total','Average','Result'],...students.map(s=>[s.usn,s.name,s.total,s.average.toFixed(2),s.result])];const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='student-results.csv';a.click();URL.revokeObjectURL(a.href)});render();
+</script></body></html>
